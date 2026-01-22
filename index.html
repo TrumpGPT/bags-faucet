@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>$BAGS Token Faucet - Fee Generation Protocol</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #0f0;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 40px 0;
+            font-size: 3em;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        .faucet-image {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .faucet-image img {
+            max-width: 400px;
+            height: auto;
+        }
+
+        .balance {
+            text-align: center;
+            font-size: 1.2em;
+            margin: 20px 0;
+            color: #0f0;
+        }
+
+        .active-claimers {
+            text-align: center;
+            font-size: 1em;
+            margin: 10px 0;
+            color: #0f0;
+        }
+
+        .links {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .links h3 {
+            margin-bottom: 15px;
+            color: #0f0;
+        }
+
+        .links a {
+            color: #0f0;
+            text-decoration: none;
+            margin: 0 15px;
+            border: 1px solid #0f0;
+            padding: 10px 20px;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .links a:hover {
+            background: #0f0;
+            color: #000;
+        }
+
+        .faucet-form {
+            background: #111;
+            border: 2px solid #0f0;
+            padding: 40px;
+            margin: 40px 0;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .faucet-form h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #0f0;
+        }
+
+        .faucet-form p {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #0f0;
+        }
+
+        .form-group {
+            margin: 20px 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #0f0;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            background: #000;
+            border: 1px solid #0f0;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        .captcha-container {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #0f0;
+            background: #000;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: #000;
+            border: 2px solid #0f0;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #0f0;
+            color: #000;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .info-section {
+            background: #111;
+            border: 2px solid #0f0;
+            padding: 30px;
+            margin: 40px 0;
+        }
+
+        .info-section h3 {
+            color: #0f0;
+            margin-bottom: 15px;
+        }
+
+        .info-section p {
+            color: #0f0;
+            margin-bottom: 10px;
+        }
+
+        .info-section ul {
+            color: #0f0;
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .info-section li {
+            margin-bottom: 8px;
+        }
+
+        .status-message {
+            background: #111;
+            border: 2px solid #0f0;
+            color: #0f0;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            display: none;
+        }
+
+        .status-message.success {
+            border-color: #0f0;
+            color: #0f0;
+        }
+
+        .status-message.error {
+            border-color: #f00;
+            color: #f00;
+        }
+
+        .timer {
+            font-size: 1.5em;
+            margin-top: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .faucet-form {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>$BAGS Faucet</h1>
+
+        <div class="faucet-image">
+            <img src="https://getshitcoin.org/img/faucet.png" alt="Faucet">
+        </div>
+
+        <div class="balance">
+            Loading vault balance...
+        </div>
+
+        <div class="active-claimers">
+            Active claimers: <span id="activeCount">0</span>/100
+        </div>
+
+        <div class="links">
+            <h3>Other Sites:</h3>
+            <a href="https://solana.com" target="_blank">Solana</a>
+            <a href="https://bags.fun" target="_blank">Bags.fun</a>
+        </div>
+
+        <div class="faucet-form" id="faucet">
+            <h2>$BAGS Token Fee Generation Protocol</h2>
+            <p>Complete the CAPTCHA verification to claim your slot in the $BagsFaucet fee generation cycle.</p>
+            
+            <div class="status-message" id="statusMessage"></div>
+
+            <form id="captchaForm">
+                <div class="captcha-container">
+                    <p>Verify you are human</p>
+                    <div class="form-group">
+                        <label for="captcha">Enter the code: <strong id="captchaCode">LOADING...</strong></label>
+                        <input type="text" id="captcha" name="captcha" placeholder="Enter CAPTCHA code" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn" id="verifyCaptcha">Verify CAPTCHA</button>
+            </form>
+
+            <form id="walletForm" class="hidden">
+                <div class="form-group">
+                    <label for="wallet">Enter Your Solana Wallet Address:</label>
+                    <input type="text" id="wallet" name="wallet" placeholder="Enter your Solana wallet address" required>
+                </div>
+                
+                <button type="submit" class="submit-btn">Claim Fee Generation Slot</button>
+            </form>
+        </div>
+
+        <div class="info-section">
+            <h3>How the $BagsFaucet Protocol Works</h3>
+            <p>The $BagsFaucet operates on a continuous fee generation cycle that rewards participants for claiming slots in the protocol.</p>
+            
+            <h3 style="margin-top: 20px;">Technical Specifications</h3>
+            <ul>
+                <li><strong>Token:</strong> $BAGS (Solana SPL Token)</li>
+                <li><strong>Cycle Duration:</strong> 120 seconds per generation round</li>
+                <li><strong>Maximum Slots:</strong> 100 concurrent wallet addresses</li>
+                <li><strong>Fee Distribution:</strong> Pro-rata based on claim timing</li>
+                <li><strong>Reset Mechanism:</strong> Automatic slot clearing every 120 seconds</li>
+            </ul>
+
+            <h3 style="margin-top: 20px;">How It Works</h3>
+            <p>1. Complete CAPTCHA verification to prove you are human</p>
+            <p>2. Submit your Solana wallet address to claim a slot</p>
+            <p>3. Your wallet enters the fee generation pool for 120 seconds</p>
+            <p>4. Receive proportional $BAGS fees generated during the cycle</p>
+            <p>5. After 120 seconds, the cycle resets and slots become available again</p>
+
+            <h3 style="margin-top: 20px;">Fee Generation Mechanics</h3>
+            <p>Each completed CAPTCHA and wallet submission triggers a fee generation event. The $BagsFaucet token creates micro-fees that are distributed proportionally to all active wallets in the current 120-second cycle. Up to 100 wallets can generate fees consecutively before the cycle resets, giving everyone a fair opportunity to participate.</p>
+
+            <h3 style="margin-top: 20px;">Requirements</h3>
+            <ul>
+                <li>Valid Solana wallet address</li>
+                <li>CAPTCHA verification</li>
+                <li>Available slot (max 100 concurrent claimers)</li>
+                <li>One claim per wallet per 120-second cycle</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let currentCaptcha = '';
+        let claimStartTime = null;
+        let timerInterval = null;
+        let activeClaimers = 0;
+
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function updateCaptcha() {
+            currentCaptcha = generateCaptcha();
+            document.getElementById('captchaCode').textContent = currentCaptcha;
+        }
+
+        function showStatus(message, type = 'success') {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = 'status-message ' + type;
+            statusDiv.style.display = 'block';
+        }
+
+        function hideStatus() {
+            document.getElementById('statusMessage').style.display = 'none';
+        }
+
+        function updateTimer() {
+            if (!claimStartTime) return;
+            
+            const elapsed = Math.floor((Date.now() - claimStartTime) / 1000);
+            const remaining = 120 - elapsed;
+            
+            if (remaining <= 0) {
+                clearInterval(timerInterval);
+                showStatus('Cycle complete! Your fees have been distributed.', 'success');
+                setTimeout(() => {
+                    resetForms();
+                }, 3000);
+                return;
+            }
+            
+            const timer = document.querySelector('.timer');
+            if (timer) {
+                timer.textContent = `Time remaining: ${remaining}s`;
+            }
+        }
+
+        function resetForms() {
+            document.getElementById('captchaForm').classList.remove('hidden');
+            document.getElementById('walletForm').classList.add('hidden');
+            document.getElementById('captcha').value = '';
+            document.getElementById('wallet').value = '';
+            claimStartTime = null;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            hideStatus();
+            updateCaptcha();
+            // Simulate active claimers decreasing
+            activeClaimers = Math.max(0, activeClaimers - 1);
+            updateActiveClaimers();
+        }
+
+        function updateActiveClaimers() {
+            document.getElementById('activeCount').textContent = activeClaimers;
+        }
+
+        // Initialize
+        setTimeout(() => {
+            document.querySelector('.balance').textContent = 'Vault Balance: 5,000,000 $BAGS';
+            updateCaptcha();
+            // Simulate some active claimers
+            activeClaimers = Math.floor(Math.random() * 30);
+            updateActiveClaimers();
+        }, 1000);
+
+        // CAPTCHA form submission
+        document.getElementById('captchaForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userInput = document.getElementById('captcha').value.toUpperCase();
+            
+            if (userInput === currentCaptcha) {
+                hideStatus();
+                document.getElementById('captchaForm').classList.add('hidden');
+                document.getElementById('walletForm').classList.remove('hidden');
+                showStatus('CAPTCHA verified! Enter your Solana wallet address to claim your slot.', 'success');
+            } else {
+                showStatus('Incorrect CAPTCHA. Please try again.', 'error');
+                updateCaptcha();
+                document.getElementById('captcha').value = '';
+            }
+        });
+
+        // Wallet form submission
+        document.getElementById('walletForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const wallet = document.getElementById('wallet').value;
+            
+            if (wallet.length < 32) {
+                showStatus('Invalid Solana wallet address. Please check and try again.', 'error');
+                return;
+            }
+
+            if (activeClaimers >= 100) {
+                showStatus('Maximum claimers reached (100/100). Please wait for the next cycle.', 'error');
+                return;
+            }
+            
+            // Start claiming process
+            activeClaimers++;
+            updateActiveClaimers();
+            claimStartTime = Date.now();
+            
+            showStatus('Successfully claiming $BAGS fees for 120 seconds... <div class="timer">Time remaining: 120s</div>', 'success');
+            
+            // Start timer
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            // Disable form
+            document.getElementById('walletForm').querySelector('.submit-btn').disabled = true;
+        });
+
+        // Simulate vault balance updates
+        setInterval(() => {
+            const currentBalance = 5000000 + Math.floor(Math.random() * 100000);
+            document.querySelector('.balance').textContent = `Vault Balance: ${currentBalance.toLocaleString()} $BAGS`;
+        }, 5000);
+
+        // Simulate active claimers fluctuating
+        setInterval(() => {
+            if (!claimStartTime) {
+                activeClaimers = Math.max(0, Math.min(100, activeClaimers + Math.floor(Math.random() * 5) - 2));
+                updateActiveClaimers();
+            }
+        }, 8000);
+    </script>
+</body>
+</html>
